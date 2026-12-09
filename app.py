@@ -1,3 +1,6 @@
+# Application Streamlit de supervision temps reel (IHM Operateur - 4 Zones Hospitalieres)
+# Deployee sur Streamlit Cloud et executable localement via : streamlit run app.py
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -32,17 +35,19 @@ st.sidebar.subheader("Organisation des 4 Zones")
 st.sidebar.markdown("""
 - **P1 - P6 (6 pl.) :** Urgences & Ambulances
 - **P7 - P15 (9 pl.) :** Staff Medical *(Medecins, Infirmiers, Residents)*
-- **P16 - P20 (5 pl.) :** Zone Tampon 
+- **P16 - P20 (5 pl.) :** Zone Tampon *(reservee aux urgences)*
 - **P21 - P50 (30 pl.) :** Visiteurs & Familles
 """)
 
 # En-tete principal
-st.title("Systeme Intelligent de Regulation d'un Parking Hospitalier")
+st.title("Systeme Intelligent de Regulation — Parking Hospitalier")
+st.caption("Supervision IoT (MQTT) : controle d'acces en temps reel, protection des urgences, du staff de garde et dispositif Plan Blanc.")
+
 row = df[df["Heure"] == heure].iloc[0]
 plan_blanc = int(row["Plan_Blanc"])
-cap_u = 11 if plan_blanc == 1 else 6
+cap_u = 11  # P1-P6 + tampon P16-P20
 cap_s = 9
-cap_v = 30 if plan_blanc == 1 else 35
+cap_v = 30
 
 # Navigation par onglets
 tab1, tab2, tab3 = st.tabs([
@@ -60,12 +65,15 @@ with tab1:
     k2.metric("Staff Medical (Libres)", f"{int(row['Libres_Staff'])} / {cap_s}")
     k3.metric("Visiteurs (Libres)", f"{int(row['Libres_Visiteurs'])} / {cap_v}")
     k4.metric("Attente Visiteurs", f"{row['Attente_min']:.0f} min")
-    k5.metric("Mode Plan Blanc", "ACTIVE (+5 pl.)" if plan_blanc == 1 else "Normal")
+    k5.metric("Mode Plan Blanc", "ACTIVE" if plan_blanc == 1 else "Normal")
 
     st.write("")
     b1, b2 = st.columns(2)
     with b1:
-        st.markdown("**Barriere Urgences & Staff Garde :** :green[OUVERTE (Acces prioritaire)]")
+        if int(row["Debordement_Urgences"]) > 0:
+            st.markdown(f"**Barriere Urgences :** :orange[OUVERTE : {int(row['Debordement_Urgences'])} vehicule(s) diriges vers d'autres zones]")
+        else:
+            st.markdown("**Barriere Urgences & Staff Garde :** :green[OUVERTE (Acces prioritaire)]")
     with b2:
         statut = str(row["Statut_Panneau"])
         if "COMPLET" in statut:
@@ -137,6 +145,13 @@ with tab2:
     m2.metric("Occ. Moyenne Staff Medical", f"{df['Taux_Staff'].mean():.1f} %")
     m3.metric("Occ. Moyenne Urgences", f"{df['Taux_Urgences'].mean():.1f} %")
     m4.metric("Temps d'attente Moyen", f"{df['Attente_min'].mean():.1f} min")
+    n1, n2, n3 = st.columns(3)
+    n1.metric("Places libres (moyenne)", f"{df['Libres_Total'].mean():.1f} / 50")
+    n2.metric("Frequence de saturation", f"{df['Saturation'].mean() * 100:.1f} %")
+    n3.metric("Urgences bloquees", f"{int(df['Urgences_Refusees'].iloc[-1])}")
+    if os.path.exists("comparaison_strategies.csv"):
+        st.markdown("**Classique vs Intelligente (memes arrivees)**")
+        st.dataframe(pd.read_csv("comparaison_strategies.csv"), hide_index=True)
 
     st.divider()
     c_tab, c_graph = st.columns([1, 1.3])
