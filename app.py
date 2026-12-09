@@ -1,6 +1,3 @@
-# Application Streamlit de supervision temps reel (IHM Operateur)
-# Execution locale : streamlit run app.py
-
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -14,9 +11,10 @@ if not os.path.exists("donnees_parking_hopital.csv"):
     st.markdown(":red[Fichier donnees_parking_hopital.csv introuvable. Executez d'abord la simulation.]")
     st.stop()
 
-df = pd.read_csv("donnees_parking_hopital.csv")
+# Lecture du CSV en forcant Etat_Places en chaine de caracteres (evite OverflowError)
+df = pd.read_csv("donnees_parking_hopital.csv", dtype={"Etat_Places": str})
 
-# Barre laterale : Identite visuelle et controle horaire
+# Barre laterale : Logo Ministere de la Sante + Controle horaire
 if os.path.exists("logo_sante.png"):
     c1, c2, c3 = st.sidebar.columns([1, 2, 1])
     with c2:
@@ -37,6 +35,7 @@ st.sidebar.markdown("""
 - **P16 - P50 :** Visiteurs & Familles
 """)
 
+# En-tete principal
 st.title("Systeme Intelligent de Regulation — Parking Hospitalier")
 st.caption("Supervision IoT (MQTT) : controle d'acces en temps reel, protection des urgences et dispositif Plan Blanc.")
 
@@ -45,6 +44,7 @@ plan_blanc = int(row["Plan_Blanc"])
 cap_u = 15 if plan_blanc == 1 else 10
 cap_v = 35 if plan_blanc == 1 else 40
 
+# Navigation par onglets
 tab1, tab2, tab3 = st.tabs([
     "1. Supervision & Controle d'Acces",
     "2. Bilan & Performance (24h)",
@@ -78,7 +78,8 @@ with tab1:
     g1, g2 = st.columns(2)
     with g1:
         st.markdown(f"**Etat reel des 50 capteurs a {heure}** *(Vert = Libre, Rouge = Occupe)*")
-        grille = np.array([int(c) for c in str(row["Etat_Places"])])
+        chaine_etat = str(row["Etat_Places"]).zfill(50)
+        grille = np.array([int(c) for c in chaine_etat])
         matrice = grille.reshape(5, 10)
         
         fig, ax = plt.subplots(figsize=(6.5, 3.6))
