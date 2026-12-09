@@ -1,7 +1,0 @@
-Scenario,Strategie,Occupation_Globale_%_moy,Occupation_Globale_%_std,Places_Libres_Moy_moy,Places_Libres_Moy_std,Attente_Moy_min_moy,Attente_Moy_min_std,Attente_Max_min_moy,Attente_Max_min_std,Saturation_%_moy,Saturation_%_std,Urgences_Refusees_moy,Urgences_Refusees_std,Debordements_Urgences_moy,Debordements_Urgences_std,Staff_Refuses_moy,Staff_Refuses_std,Visiteurs_Abandons_moy,Visiteurs_Abandons_std,Creneaux_Plan_Blanc_moy,Creneaux_Plan_Blanc_std
-normale,classique,44.3,10.31,27.85,5.15,0.04,0.26,0.52,2.91,0.65,3.67,0.17,1.2,0.0,0.0,0.28,1.51,0.0,0.0,0.0,0.0
-normale,intelligente,38.28,8.25,30.86,4.13,0.04,0.37,0.33,2.58,0.36,2.96,0.0,0.0,4.04,6.48,7.38,6.03,0.0,0.0,28.42,11.73
-limite,classique,65.09,9.34,17.46,4.67,1.56,2.27,14.19,13.29,16.82,14.89,5.42,6.76,0.0,0.0,6.42,8.21,0.09,0.69,0.0,0.0
-limite,intelligente,60.09,9.99,19.95,4.99,5.23,6.27,21.6,18.79,24.62,20.88,0.06,0.47,7.88,8.54,8.24,6.18,2.23,5.24,31.32,10.85
-anormale,classique,74.72,3.66,12.64,1.83,15.21,5.11,43.26,4.98,53.51,6.43,27.48,7.64,0.0,0.0,31.14,8.48,13.06,11.7,0.0,0.0
-anormale,intelligente,69.17,4.21,15.42,2.1,19.7,3.01,44.86,1.25,54.7,4.28,0.55,1.44,12.93,9.0,8.25,5.96,34.6,15.86,34.21,7.59
